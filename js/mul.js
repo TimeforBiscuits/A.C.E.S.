@@ -1,9 +1,9 @@
-// Master Unit List lookup (masterunitlist.info, Catalyst Game Labs).
+// Master Unit List lookup (masterunitlist.battletech.com, Catalyst Game Labs).
 // The MUL exposes a JSON quick-search used by its own site. Browsers only allow
 // the call if the MUL sends CORS headers, so every lookup is best-effort: on
 // failure the UI falls back to manual entry plus a link that opens the MUL.
 
-const BASE = 'https://masterunitlist.info';
+const BASE = 'https://masterunitlist.battletech.com';
 
 export const mulSearchUrl = (q) => `${BASE}/Unit/Filter?Name=${encodeURIComponent(q)}`;
 export const mulUnitUrl = (id) => `${BASE}/Unit/Details/${id}`;

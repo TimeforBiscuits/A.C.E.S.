@@ -122,7 +122,7 @@ async function unitModal(ctx, unit) {
     <div class="mono-row" style="flex-wrap:nowrap">
       <input class="inp" name="q" placeholder="Search MUL, e.g. Warhammer WHM-6R" autocomplete="off" style="flex:1">
       <button class="lbtn" data-mul="go">QUERY MUL</button>
-      <a class="lbtn" data-mul="open" href="https://masterunitlist.info" target="_blank" rel="noopener" style="text-decoration:none">OPEN MUL ↗</a>
+      <a class="lbtn" data-mul="open" href="https://masterunitlist.battletech.com" target="_blank" rel="noopener" style="text-decoration:none">OPEN MUL ↗</a>
     </div>
     <div class="mul-status" data-mul="status"></div>
     <div class="mul-results" data-mul="results" hidden></div>

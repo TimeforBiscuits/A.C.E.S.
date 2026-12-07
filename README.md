@@ -47,7 +47,7 @@ chunky keys, hazard-striped guards and synthesized "analogue" sound effects.
 
 ## Master Unit List
 
-The **QUERY MUL** button asks masterunitlist.info for PV, Size, type, ENE and stats. That only works if the MUL lets browsers on other sites read its data, and if it doesn't, the app says so. Either way, **OPEN MUL ↗** opens the search in a new tab, so you can copy the PV and Size into the form. Every unit you enter is remembered, and typing it again later fills in its data.
+The **QUERY MUL** button asks masterunitlist.battletech.com for PV, Size, type, ENE and stats. That only works if the MUL lets browsers on other sites read its data, and if it doesn't, the app says so. Either way, **OPEN MUL ↗** opens the search in a new tab, so you can copy the PV and Size into the form. Every unit you enter is remembered, and typing it again later fills in its data.
 
 ## Running it
 
