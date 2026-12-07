@@ -1,0 +1,4 @@
+/* Self-hosted so A.C.E.S. works offline. Both fonts: SIL Open Font License 1.1 (see OFL-*.txt). */
+@font-face { font-family: 'Silkscreen'; font-style: normal; font-weight: 400; font-display: swap; src: url('silkscreen-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Silkscreen'; font-style: normal; font-weight: 700; font-display: swap; src: url('silkscreen-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'VT323'; font-style: normal; font-weight: 400; font-display: swap; src: url('vt323-latin-400-normal.woff2') format('woff2'); }

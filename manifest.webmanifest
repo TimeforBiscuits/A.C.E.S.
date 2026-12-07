@@ -1,0 +1,15 @@
+{
+  "name": "A.C.E.S. — Advanced Combat Engagement System",
+  "short_name": "A.C.E.S.",
+  "description": "BattleTech: Aces mercenary company & campaign tracker.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d0e0b",
+  "theme_color": "#1b1c14",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

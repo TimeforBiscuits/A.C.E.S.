@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="A.C.E.S.">
+  <meta name="theme-color" content="#1b1c14">
+  <title>A.C.E.S. — Advanced Combat Engagement System</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-body="olive" data-lcd="wht-red">
+  <main class="unit" id="unit">
+    <span class="screw tl"></span><span class="screw tr"></span>
+    <span class="screw bl"></span><span class="screw br"></span>
+
+    <header class="topbar">
+      <div class="brand" data-href="#/" role="button" aria-label="Main menu">
+        <b>A.C.E.S.</b>
+        <small>ADVANCED COMBAT ENGAGEMENT SYSTEM</small>
+      </div>
+      <nav class="crumbs" id="crumbs"></nav>
+      <div class="backup-stat" id="backupStat"></div>
+      <button class="cfgkey" id="btnData" type="button" aria-label="Save and load data">DATA</button>
+      <button class="cfgkey" id="btnCfg" type="button" aria-label="Options">CFG</button>
+    </header>
+
+    <section class="view" id="view"></section>
+  </main>
+
+  <div class="boot" id="boot">A.C.E.S. BOOTING&hellip;</div>
+  <noscript><div class="boot">A.C.E.S. REQUIRES JAVASCRIPT</div></noscript>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
