@@ -81,7 +81,7 @@ export function render(ctx) {
 
   const html = `<div class="toolbar"><span class="plate">CAMPAIGN STATISTICS · ${logged.length} SORTIES LOGGED${c.status === 'complete' ? ' · FINAL' : ''}</span></div>
     <div class="bezel"><div class="lcd lcd-pane" data-scroll="stats">
-      ${c.status === 'complete' ? `<div class="logged-banner"><span class="stamp">FINAL</span><span class="small">CAMPAIGN COMPLETED ${dateStr(c.completedAt)} · RECORDS FROZEN AS OF THE LAST LOGGED SORTIE.</span></div>` : ''}
+      ${c.status === 'complete' ? `<div class="logged-banner"><span class="stamp">FINAL</span><span class="small">CAMPAIGN COMPLETED ${dateStr(c.completedAt)} · RECORDS FROZEN AS OF THE LAST LOGGED SORTIE.</span><button class="lbtn sm" data-act="pdf" style="margin-left:auto">PDF REPORT</button></div>` : ''}
       <div class="h2">THIS CAMPAIGN</div>
       <div class="stat-grid">
         <div class="readout"><div class="k">SORTIES</div><div class="v">${logged.length}</div><div class="s">${t.wins} VICTORIES · ${t.losses} DEFEATS</div></div>

@@ -5,8 +5,12 @@ import { esc, fmt, signed, modal, confirmBox, alertBox, toast, dateStr } from '.
 import { searchMUL, mulSearchUrl, mulUnitUrl } from '../mul.js';
 import { adjustWarchest } from './sortie.js';
 
-const MECH_SVG = `<svg class="mech-sil" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor">
-<path d="M6 1h4v1h1v3h-1v1h3v1h1v4h-2V8h-1v2h-1v2h1v3H9v-3H7v3H5v-3h1v-2H5V8H4v3H2V7h1V6h3V5H5V2h1z"/></svg>`;
+// Simplified Timber Wolf profile: beak cockpit, shoulder missile rack, reverse-jointed legs.
+export const MECH_SVG = `<svg class="mech-sil" viewBox="0 0 32 32" aria-hidden="true" fill="currentColor">
+  <path fill-opacity=".45" d="M21.5 17h3l-4 6.5 6 5.5v1.5h-7v-1.5h2.5l-5.5-5z"/>
+  <path fill-rule="evenodd" d="M2 12.5l5-2.5h7l-.5-4.5h9l.5 4.5h3l2.5 2v2.5l-2.5 2H9l-3.5-1.5z M4.5 12.4l3-1.2v1.4l-2.4.6z M15 7h6.6v1h-6.6z"/>
+  <path d="M9.5 15h4v4.5l-1.5 2h-1.5l-1-2z M5 18.3h4.5v1.4H5z M16 15.5h6v3h-6z M17 17.5h3.5l-4.5 6 6 5.5h1.5v1.5H14v-1.5h3l-5-4.6z"/>
+</svg>`;
 
 function forceIssues(units) {
   const out = [];
@@ -34,7 +38,7 @@ export function render(ctx) {
   const pvLeft = FORCE_PV - d.forcePV;
   const issues = forceIssues(active);
 
-  // pilot currently associated with each unit (last sortie they flew it)
+  // pilot currently associated with each unit (last sortie they piloted it)
   const lastPilot = {};
   for (const s of loggedSorties(c)) for (const [pid, r] of Object.entries(s.pilots || {})) if (r.present && r.unitId) lastPilot[r.unitId] = pid;
 
@@ -199,7 +203,7 @@ async function unitModal(ctx, unit) {
         if (q.length < 2) return;
         const status = $('[data-mul="status"]');
         const res = $('[data-mul="results"]');
-        status.innerHTML = '<span class="led busy"></span> QUERYING MASTER UNIT LIST…';
+        status.innerHTML = '<span class="led warn"></span> QUERYING MASTER UNIT LIST…';
         $('[data-mul="open"]').href = mulSearchUrl(q);
         try {
           const ctl = new AbortController();

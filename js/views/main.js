@@ -2,6 +2,7 @@
 import * as store from '../store.js';
 import { deriveCampaign, loggedSorties } from '../rules.js';
 import { esc, fmt, emblemHTML, promptBox, dateStr } from '../ui.js';
+import { deleteCompanyFlow } from './company.js';
 
 export function render(params, app) {
   const s = store.getState();
@@ -23,16 +24,18 @@ export function render(params, app) {
         line2 = `LAST: ${esc(camps[0].name).toUpperCase()}`;
         wc = `WARCHEST ${fmt(d.balance)} SP`;
       }
-      return `<button class="co-card" data-href="#/company/${co.id}" type="button">
+      return `<div class="co-card">
+        <button class="co-open" data-href="#/company/${co.id}" type="button" aria-label="Open ${esc(co.name)}">
         <div class="bezel"><div class="lcd">
           ${emblemHTML(co)}
           <div style="min-width:0">
             <div class="co-name">${esc(co.name).toUpperCase()}</div>
             <div class="co-meta">${line2}<br>${wc || '&nbsp;'}</div>
           </div>
-        </div></div>
-        <div class="plate"><span>${camps.length} CAMPAIGN${camps.length === 1 ? '' : 'S'} · ${done} COMPLETE</span><span class="led ${active ? 'good' : 'off'}"></span></div>
-      </button>`;
+        </div></div></button>
+        <div class="plate"><span class="led ${active ? 'good' : 'off'}"></span><span class="grow">${camps.length} CAMPAIGN${camps.length === 1 ? '' : 'S'} · ${done} COMPLETE</span>
+          <button class="bigkey reset tiny" data-act="delCompany" data-id="${co.id}" type="button" aria-label="Delete ${esc(co.name)}"><span>DELETE</span></button></div>
+      </div>`;
     })
     .join('');
 
@@ -42,7 +45,7 @@ export function render(params, app) {
       <div class="splash">
         <div class="logo">A.C.E.S.</div>
         <div class="sub">ADVANCED COMBAT ENGAGEMENT SYSTEM</div>
-        <div class="typed">MERCENARY COMPANY RECORDS · ${dateStr(Date.now())} · SELECT A COMPANY<span class="blink">_</span></div>
+        <div class="typed">MERCENARY COMPANY RECORDS · ${dateStr(Date.now())} · SELECT A COMPANY</div>
       </div>
       <div class="h2">MERCENARY COMPANIES <span class="r">${s.companies.length} ON FILE</span></div>
       <div class="co-grid">
@@ -54,6 +57,10 @@ export function render(params, app) {
       </div>
     </div></div>`,
     actions: {
+      async delCompany(el) {
+        const co = store.company(el.dataset.id);
+        if (co) await deleteCompanyFlow(co);
+      },
       async newCompany() {
         const name = await promptBox('NEW COMPANY', 'COMPANY NAME', '', { placeholder: "e.g. Somerset Strikers" });
         if (!name) return;

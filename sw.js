@@ -1,5 +1,5 @@
 // A.C.E.S. service worker: app shell precached, portraits & fonts cached on first use.
-const VERSION = 'aces-v2';
+const VERSION = 'aces-v3';
 const SHELL = [
   "./",
   "index.html",
@@ -14,6 +14,7 @@ const SHELL = [
   "js/mul.js",
   "js/portraits.js",
   "js/rules.js",
+  "js/pdf.js",
   "js/store.js",
   "js/ui.js",
   "js/views/campaign.js",

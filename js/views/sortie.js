@@ -5,7 +5,7 @@ import {
   KILL_TYPES, CONDITIONS, UNIT_TYPES, isDestroyed, num, unitLabel, pilotLabel, effectiveSize,
   REARM_COST, PERSONNEL_COST, NEW_PILOT_COST, MVP_BONUS, pilotStats,
 } from '../rules.js';
-import { esc, fmt, signed, modal, confirmBox, alertBox, promptBox, toast, dateStr, portraitSrc, getPath, setPath, $$ } from '../ui.js';
+import { esc, fmt, signed, modal, confirmBox, alertBox, promptBox, toast, dateStr, portraitSrc, getPath, setPath, $$, svgUp, svgDown } from '../ui.js';
 import { sfxStamp, sfxError, sfxStep } from '../audio.js';
 
 const missingBySortie = {};
@@ -26,7 +26,7 @@ export function renderLog(ctx) {
           <div class="meta">${dateStr(s.date)}${mvp ? ' · MVP ' + esc(pilotLabel(mvp)).toUpperCase() : ''}${s.keywords ? ' · ' + esc(s.keywords).toUpperCase() : ''}</div>
         </div>
         <div>${s.outcome === 'win' ? '<span class="tag solid">VICTORY</span>' : s.outcome === 'loss' ? '<span class="tag">DEFEAT</span>' : ''}
-             ${logged ? (s.editing ? '<span class="tag blink">EDITING</span>' : '<span class="tag">LOGGED</span>') : '<span class="tag blink">AAR DRAFT</span>'}</div>
+             ${logged ? (s.editing ? '<span class="tag warn">EDITING</span>' : '<span class="tag">LOGGED</span>') : '<span class="tag warn">AAR DRAFT</span>'}</div>
         <div class="money">${signed(acc.earnings)} SP<small>EARNINGS</small></div>
       </div>`;
     })
@@ -117,9 +117,13 @@ export async function adjustWarchest(c) {
 
 // ============ AFTER-ACTION REVIEW ============
 const kstep = (path, val, dis) => `<div class="kstep">
-  <button class="lbtn" data-act="kstep" data-path="${path}" data-dir="-1" ${dis} data-silent aria-label="minus">−</button>
+  <button class="kbtn" data-act="kstep" data-path="${path}" data-dir="1" ${dis} data-silent aria-label="add one">${svgUp}</button>
   <span class="kv">${val}</span>
-  <button class="lbtn" data-act="kstep" data-path="${path}" data-dir="1" ${dis} data-silent aria-label="plus">+</button></div>`;
+  <button class="kbtn" data-act="kstep" data-path="${path}" data-dir="-1" ${dis || (val ? '' : 'disabled')} data-silent aria-label="remove one">${svgDown}</button></div>`;
+const killCells = (base, kills, dis) => `<div class="kills-block"><span class="fld-l">KILLS BY TYPE</span><div class="kills-row">${KILL_TYPES.map((k) => {
+  const v = num(kills?.[k.key]);
+  return `<div class="kill-cell${v ? ' has' : ''}"><span class="fld-l">${k.short}</span>${kstep(`${base}.${k.key}`, v, dis)}</div>`;
+}).join('')}</div></div>`;
 
 const seg = (path, opts, cur, dis, field = '') =>
   `<div class="seg" ${field ? `data-field="${field}"` : ''}>${opts
@@ -208,14 +212,14 @@ export function renderAAR(ctx) {
         <div class="rep-body">
           <div class="rep-top">
             <div class="nm">${esc(pilotLabel(p)).toUpperCase()} <span class="tiny-t dim">${p.type} · SKILL ${st.skill} · EDGE ${st.edge}</span></div>
-            ${wasWounded ? '<span class="tag blink">WOUNDED LAST SORTIE</span>' : ''}
-            ${seg(`pilots.${p.id}.present`, [['true', 'FLEW SORTIE'], ['false', 'SAT OUT']], String(!!r.present), dis, `pilot.${p.id}.present`)}
+            ${wasWounded ? '<span class="tag warn">WOUNDED LAST SORTIE</span>' : ''}
+            ${seg(`pilots.${p.id}.present`, [['true', 'DEPLOYED'], ['false', 'SAT OUT']], String(!!r.present), dis, `pilot.${p.id}.present`)}
             <button class="lbtn ${s.mvp === p.id ? 'on' : ''}" data-act="mvp" data-pid="${p.id}" ${dis || (!r.present || r.kia ? 'disabled' : '')} data-field="mvp">★ MVP</button>
           </div>
           <div class="rep-grid">
             <label class="fld unitsel"><span class="fld-l">UNIT PILOTED</span>
               <select class="sel" data-bind="pilots.${p.id}.unitId" data-rerender data-field="pilot.${p.id}.unitId" ${dis}>${fieldedOpts(r.unitId, p.type)}</select></label>
-            ${KILL_TYPES.map((k) => `<div class="kill-cell"><span class="fld-l">${k.short}</span>${kstep(`pilots.${p.id}.kills.${k.key}`, num(r.kills?.[k.key]), dis)}</div>`).join('')}
+            ${killCells(`pilots.${p.id}.kills`, r.kills, dis)}
           </div>
           <div class="rep-flags">
             ${check('pdestroy', unitDead, "UNIT DESTROYED", dis || (!r.unitId ? 'disabled' : ''), `data-pid="${p.id}"`)}
@@ -242,7 +246,7 @@ export function renderAAR(ctx) {
     </div>
     <div class="bezel"><div class="lcd lcd-pane" data-scroll="aar-${s.id}" data-root="main">
       ${logged && !s.editing ? `<div class="logged-banner"><span class="stamp">LOGGED</span><span class="small">${dateStr(s.loggedAt)} · RESULTS ARE COUNTED IN THE CAMPAIGN.${ctx.ro ? ' CAMPAIGN LOCKED.' : ' USE EDIT AAR TO CORRECT.'}</span></div>` : ''}
-      ${s.editing ? `<div class="logged-banner"><span class="stamp blink">EDITING</span><span class="small">CHANGES APPLY IMMEDIATELY. PRESS RE-LOG SORTIE WHEN DONE.</span></div>` : ''}
+      ${s.editing ? `<div class="logged-banner"><span class="stamp alert-t">EDITING</span><span class="small">CHANGES APPLY IMMEDIATELY. PRESS RE-LOG SORTIE WHEN DONE.</span></div>` : ''}
 
       <div class="h2">1 · SORTIE</div>
       <div class="grid4">
@@ -271,7 +275,7 @@ export function renderAAR(ctx) {
       <div class="h2">4 · NAMED PILOT REPORTS <span class="r">${pilotsIn.length} PILOTS</span></div>
       ${pilotCards || `<div class="empty">NO NAMED PILOTS<small><button class="lbtn sm" data-href="#/campaign/${c.id}/pilots">OPEN PILOT ROSTER</button></small></div>`}
       <div class="h3">KILLS BY UNNAMED CREWS</div>
-      <div class="mono-row">${KILL_TYPES.map((k) => `<div class="kill-cell"><span class="fld-l">${k.short}</span>${kstep(`generic.kills.${k.key}`, num(s.generic?.kills?.[k.key]), dis)}</div>`).join('')}</div>
+      ${killCells('generic.kills', s.generic?.kills, dis)}
 
       <div class="h2">5 · ACCOUNTING</div>
       <div class="grid2">
@@ -310,7 +314,7 @@ export function renderAAR(ctx) {
         <button class="lbtn" data-act="autoSP" ${dis}>DISTRIBUTE SP</button>
         <span class="small dim" data-out="spHint"></span>
       </div>
-      <div class="hint">Rulebook p. 35: pilots who flew get up to the max; pilots who sat out get half; KIA get nothing. If earnings can't cover it, they're split evenly. No earnings = no pilot SP. Adjust any pilot's SP above by hand.</div>
+      <div class="hint">Rulebook p. 35: deployed pilots get up to the max; pilots who sat out get half; KIA get nothing. If earnings can't cover it, they're split evenly. No earnings = no pilot SP. Adjust any pilot's SP above by hand.</div>
       <div data-out="warn" class="small"></div>
 
       ${locked ? '' : `<div class="logbar" style="margin-top:22px">
@@ -447,7 +451,7 @@ export function renderAAR(ctx) {
         app.render();
         await modal({
           title: 'AAR INCOMPLETE',
-          body: `<div class="msg-pane">FILL IN THE FOLLOWING BEFORE LOGGING:<ul>${[...new Set(issues.map((i) => i.msg))].map((m) => `<li>${esc(m)}</li>`).join('')}</ul><span class="small">Missing fields are flashing on the form.</span></div>`,
+          body: `<div class="msg-pane">FILL IN THE FOLLOWING BEFORE LOGGING:<ul>${[...new Set(issues.map((i) => i.msg))].map((m) => `<li>${esc(m)}</li>`).join('')}</ul><span class="small">Missing fields are outlined in red on the form.</span></div>`,
           buttons: [{ label: 'BACK TO AAR', value: true }],
         });
         const first = document.querySelector('.missing');
@@ -496,7 +500,7 @@ export function renderAAR(ctx) {
     outputs,
     actions,
     after(root) {
-      // After a failed LOG attempt, keep flashing only the fields that are still missing.
+      // After a failed LOG attempt, keep marking only the fields that are still missing.
       if (!missingBySortie[s.id] || locked) return;
       for (const i of validateSortie(s, c, prevWounded)) {
         $$(`[data-field="${CSS.escape(i.field)}"]`, root).forEach((el) => el.classList.add('missing'));

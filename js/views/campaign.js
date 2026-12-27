@@ -1,7 +1,7 @@
 // CAMPAIGN PAGE — HQ panel + Sortie Log / 'Mechbay / Pilot Roster / Stats.
 import * as store from '../store.js';
 import { deriveCampaign, campaignIssues, loggedSorties, DIFFICULTY } from '../rules.js';
-import { esc, fmt, emblemHTML, modal, promptBox, confirmBox, readImage, pickFile, toast, dateStr } from '../ui.js';
+import { esc, fmt, emblemHTML, modal, promptBox, confirmBox, readImage, pickFile, toast, dateStr, portraitSrc, alertBox } from '../ui.js';
 import { sfxStamp } from '../audio.js';
 import * as sortieTab from './sortie.js';
 import * as bayTab from './mechbay.js';
@@ -58,7 +58,7 @@ export function render(params, app) {
             <div class="hq-camp">${esc(c.name).toUpperCase()}</div>
             <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">
               <span class="tag">${DIFFICULTY[c.difficulty]?.label || ''}</span>
-              ${ro ? `<span class="tag solid">LOCKED ${dateStr(c.completedAt)}</span>` : '<span class="tag solid blink">ACTIVE</span>'}
+              ${ro ? `<span class="tag solid">LOCKED ${dateStr(c.completedAt)}</span>` : '<span class="tag solid">ACTIVE</span>'}
             </div>
           </div>
         </div>
@@ -77,7 +77,8 @@ export function render(params, app) {
       </div></div>
       <div class="side-actions">
         ${ro
-          ? `<button class="bigkey reset huge" data-act="reopen" type="button"><span>REOPEN</span></button>`
+          ? `<button class="bigkey amber huge" data-act="pdf" type="button"><span>PDF REPORT</span></button>
+             <button class="bigkey reset small wide" data-act="reopen" type="button"><span>REOPEN CAMPAIGN</span></button>`
           : `<div class="guard block big"><button class="bigkey fire huge two" data-act="complete" type="button"><span>COMPLETE<br>CAMPAIGN</span></button></div>`}
       </div>
     </aside>
@@ -103,6 +104,7 @@ export function render(params, app) {
       app.render();
     },
     setup: () => setupModal(c, d),
+    pdf: () => pdfReport(c, co),
     complete: () => completeFlow(c, app),
     async reopen() {
       const later = store.campaignsOf(c.companyId).filter((x) => x.carriedFrom === c.id);
@@ -191,4 +193,23 @@ async function completeFlow(c, app) {
   store.commit();
   toast('CAMPAIGN COMPLETE — RECORDS LOCKED');
   app.go(`#/campaign/${c.id}/stats`);
+}
+
+// Completed campaign -> PDF dossier (mission AARs, unit record, pilot achievements).
+let pdfBusy = false;
+async function pdfReport(c, co) {
+  if (pdfBusy) return;
+  pdfBusy = true;
+  toast('COMPILING REPORT…');
+  try {
+    const { buildReport, reportImages } = await import('../pdf.js');
+    const images = await reportImages(c, co, portraitSrc);
+    const name = store.downloadReport(c.id, buildReport(c, co, images));
+    toast('SAVED ' + name);
+  } catch (e) {
+    console.error(e);
+    alertBox('REPORT FAILED', 'THE PDF COULD NOT BE CREATED: ' + esc(e.message || e), 'bad');
+  } finally {
+    pdfBusy = false;
+  }
 }

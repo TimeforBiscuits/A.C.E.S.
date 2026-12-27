@@ -44,7 +44,7 @@ export function render(params, app) {
           <div class="meta">${DIFFICULTY[c.difficulty]?.label || ''} · ${n} SORTIE${n === 1 ? '' : 'S'} (${d.tallies.wins}W-${d.tallies.losses}L) ·
             ${c.status === 'complete' ? 'COMPLETED ' + dateStr(c.completedAt) : 'STARTED ' + dateStr(c.createdAt)}</div>
         </div>
-        <div class="right">${c.status === 'complete' ? '<span class="tag">LOCKED</span>' : '<span class="tag solid blink">ACTIVE</span>'}<br>${fmt(d.balance)} SP</div>
+        <div class="right">${c.status === 'complete' ? '<span class="tag">LOCKED</span>' : '<span class="tag solid">ACTIVE</span>'}<br>${fmt(d.balance)} SP</div>
       </button>`;
     })
     .join('');
@@ -113,15 +113,30 @@ export function render(params, app) {
         store.commit();
       },
       async delete() {
-        const typed = await promptBox('DELETE COMPANY', `TYPE "${co.name.toUpperCase()}" TO DELETE IT AND ALL ${total} CAMPAIGNS`, '');
-        if (typed === null) return;
-        if (typed.trim().toUpperCase() !== co.name.trim().toUpperCase()) return alertBox('ABORTED', 'NAME DID NOT MATCH. NOTHING WAS DELETED.', 'bad');
-        store.deleteCompany(co.id);
-        app.go('#/');
+        if (await deleteCompanyFlow(co)) app.go('#/');
       },
       newCampaign: () => newCampaignFlow(co, app),
     },
   };
+}
+
+// Shared by the company page and the main-page cards. Resolves true when deleted.
+export async function deleteCompanyFlow(co) {
+  const n = store.campaignsOf(co.id).length;
+  if (!n) {
+    const ok = await confirmBox('DELETE COMPANY', `DELETE "${esc(co.name).toUpperCase()}"? IT HAS NO CAMPAIGNS ON FILE.`, { yes: 'DELETE', danger: true });
+    if (!ok) return false;
+  } else {
+    const typed = await promptBox('DELETE COMPANY', `THIS ERASES "${co.name.toUpperCase()}" AND ALL ${n} CAMPAIGN${n === 1 ? '' : 'S'}. SAVE A BACKUP FIRST IF IN DOUBT. TYPE THE COMPANY NAME TO CONFIRM.`, '', { placeholder: co.name });
+    if (typed === null) return false;
+    if (typed.trim().toUpperCase() !== co.name.trim().toUpperCase()) {
+      alertBox('ABORTED', 'NAME DID NOT MATCH. NOTHING WAS DELETED.', 'bad');
+      return false;
+    }
+  }
+  store.deleteCompany(co.id);
+  toast('COMPANY DELETED');
+  return true;
 }
 
 async function newCampaignFlow(co, app) {

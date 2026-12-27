@@ -179,10 +179,10 @@ function renderBackupStat() {
   let label = 'BACKED UP';
   const age = s.lastBackup ? Date.now() - s.lastBackup : Infinity;
   if (!s.lastBackup) {
-    ledCls = s.campaigns.length ? 'busy' : 'off';
+    ledCls = s.campaigns.length ? 'warn' : 'off';
     label = 'NO BACKUP';
   } else if (s.changedSinceBackup) {
-    ledCls = age > 3 * 864e5 ? 'busy' : 'warn';
+    ledCls = age > 3 * 864e5 ? 'bad' : 'warn';
     label = 'CHANGES NOT BACKED UP';
   }
   el.innerHTML = `<span class="led ${ledCls}"></span><span>${label}<br>${s.lastBackup ? 'LAST ' + dateStr(s.lastBackup) : 'USE DATA ▶ SAVE'}</span>`;

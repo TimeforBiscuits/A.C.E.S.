@@ -97,8 +97,8 @@ export function renderRoster(ctx) {
         <div class="flags">
           ${v.status === 'wounded' ? '<span class="tag solid">WOUNDED</span>' : ''}
           ${kia ? '<span class="tag solid">KIA</span>' : ''}${v.status === 'dismissed' ? '<span class="tag">RETIRED</span>' : ''}
-          ${v.unallocated > 0 && !kia ? `<span class="tag blink">${fmt(v.unallocated)} SP TO ALLOCATE</span>` : ''}
-          ${v.learned < v.stats.abil && !kia ? '<span class="tag blink">CHOOSE EDGE ABILITY</span>' : ''}
+          ${v.unallocated > 0 && !kia ? `<span class="tag warn">${fmt(v.unallocated)} SP TO ALLOCATE</span>` : ''}
+          ${v.learned < v.stats.abil && !kia ? '<span class="tag warn">CHOOSE EDGE ABILITY</span>' : ''}
           ${v.mvp ? `<span class="tag">★ MVP ×${v.mvp}</span>` : ''}
           <span class="tag">${v.sorties} SORTIES · ${killSum(v.kills)} KILLS</span>
         </div>
@@ -269,7 +269,7 @@ export function renderPilot(ctx) {
           <div class="h2">SERVICE RECORD <span class="r">THIS CAMPAIGN / CAREER</span></div>
           <table class="tbl">
             <tr><th>RECORD</th><th class="n">CAMPAIGN</th><th class="n">CAREER</th></tr>
-            <tr><td>SORTIES FLOWN</td><td class="n">${v.sorties}</td><td class="n">${car.sorties}</td></tr>
+            <tr><td>SORTIES DEPLOYED</td><td class="n">${v.sorties}</td><td class="n">${car.sorties}</td></tr>
             ${KILL_TYPES.map((k) => `<tr><td>${k.label} DESTROYED</td><td class="n">${v.kills[k.key]}</td><td class="n">${car.kills[k.key]}</td></tr>`).join('')}
             <tr class="total"><td>TOTAL KILLS</td><td class="n">${killSum(v.kills)}</td><td class="n">${killSum(car.kills)}</td></tr>
             <tr><td>OWN UNIT DESTROYED (DEATHS)</td><td class="n">${v.unitDestroyed}</td><td class="n">${car.unitDestroyed}</td></tr>

@@ -21,7 +21,7 @@ export const today = () => {
 function freshState() {
   return {
     schema: SCHEMA,
-    settings: { body: 'olive', lcd: 'wht-red', sound: true },
+    settings: { body: 'gray', lcd: 'blk-grn', sound: true, themeRev: 2 },
     lastBackup: null,
     changedSinceBackup: false,
     companies: [{ id: uid(), name: 'Somerset Strikers', emblem: null, motto: '', createdAt: Date.now() }],
@@ -96,7 +96,12 @@ export async function loadState() {
 
 function migrate(s) {
   s.schema = s.schema || SCHEMA;
-  s.settings = { body: 'olive', lcd: 'wht-red', sound: true, ...(s.settings || {}) };
+  s.settings = { body: 'gray', lcd: 'blk-grn', sound: true, ...(s.settings || {}) };
+  // v2 changed the default look to gray + blk/grn; move anyone still on the old default.
+  if (!s.settings.themeRev) {
+    if (s.settings.body === 'olive' && s.settings.lcd === 'wht-red') Object.assign(s.settings, { body: 'gray', lcd: 'blk-grn' });
+    s.settings.themeRev = 2;
+  }
   s.companies = s.companies || [];
   s.campaigns = s.campaigns || [];
   s.library = s.library || [];
@@ -355,6 +360,22 @@ function download(filename, obj) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/** Download a finished PDF (bytes) as ACES_<Company>_<Campaign>_Report_<stamp>.pdf. Returns the filename. */
+export function downloadReport(campaignId, bytes) {
+  const c = campaign(campaignId);
+  const co = company(c.companyId);
+  const name = `ACES_${slug(co?.name)}_${slug(c.name)}_Report_${stamp()}.pdf`;
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  return name;
 }
 
 export function exportCampaign(campaignId) {
